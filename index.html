@@ -1,10 +1,138 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <title>Connect With People</title>
-  </head>
-  <body>
-    <h1>Welcome to Connect With People</h1>
-    <p>Connect,Learn,Share and Grow Together.</p>
-  </body>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect With People</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #243047;
+}
+header {
+  background: #174b87;
+  color: white;
+  padding: 22px 7%;
+}
+header h1 { margin: 0 0 8px; }
+nav { margin-top: 18px; }
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-right: 22px;
+}
+.hero {
+  background: #e2edff;
+  text-align: center;
+  padding: 65px 20px;
+}
+.hero h2 { font-size: 34px; }
+.hero p { font-size: 18px; }
+main {
+  max-width: 1050px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+section { margin-bottom: 45px; }
+.card {
+  background: white;
+  padding: 22px;
+  margin: 15px 0;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #00000010;
+}
+.card h3 { color: #174b87; }
+.empty { color: #667085; }
+footer {
+  background: #174b87;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Connect With People</h1>
+  <p>Learn, Share and Grow Together</p>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#articles">Articles</a>
+    <a href="#products">Digital Products</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+</header>
+
+<div class="hero" id="home">
+  <h2>Welcome to Connect With People</h2>
+  <p>Connect, Learn, Share and Grow Together.</p>
+</div>
+
+<main>
+  <section id="articles">
+    <h2>Latest Articles</h2>
+    <div id="articleList">Loading articles...</div>
+  </section>
+
+  <section id="products">
+    <h2>Digital Products</h2>
+    <div id="productList">Loading products...</div>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 Connect With People. All rights reserved.</p>
+</footer>
+
+<script>
+async function loadContent(type, elementId) {
+  const container = document.getElementById(elementId);
+
+  try {
+    const response = await fetch(
+      "/api/content?type=" + type
+    );
+
+    if (!response.ok) throw new Error("Loading failed");
+
+    const items = await response.json();
+    container.innerHTML = "";
+
+    if (!items.length) {
+      container.innerHTML =
+        '<p class="empty">No content published yet.</p>';
+      return;
+    }
+
+    items.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const heading = document.createElement("h3");
+      heading.textContent = type === "articles"
+        ? item.title : item.name;
+
+      const description = document.createElement("p");
+      description.textContent = type === "articles"
+        ? item.content : item.description;
+
+      card.appendChild(heading);
+      card.appendChild(description);
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.textContent = "Unable to load content. Please try again.";
+  }
+}
+
+loadContent("articles", "articleList");
+loadContent("products", "productList");
+</script>
+
+</body>
 </html>
