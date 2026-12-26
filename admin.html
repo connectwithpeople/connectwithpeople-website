@@ -90,39 +90,70 @@ function show(id){
 document.querySelectorAll('main section').forEach(s=>s.hidden=true);
 document.getElementById(id).hidden=false;
 }
-function add(type,titleId,bodyId){
-let title=document.getElementById(titleId).value.trim();
-let body=document.getElementById(bodyId).value.trim();
-if(!title||!body){alert('Enter title and description');return;}
-let data=JSON.parse(localStorage.getItem(type)||'[]');
-data.push({title,body});
-localStorage.setItem(type,JSON.stringify(data));
-document.getElementById(titleId).value='';
-document.getElementById(bodyId).value='';
-render(type);
-alert('Saved in this browser');
+async function add(type, titleId, bodyId) {
+  const title = document.getElementById(titleId).value.trim();
+  const body = document.getElementById(bodyId).value.trim();
+
+  if (!title || !body) {
+    alert("Enter title and description");
+    return;
+  }
+
+  const data = type === "articles"
+    ? { type: "article", title, content: body }
+    : { type: "product", name: title, description: body };
+
+  try {
+    const response = await fetch("/api/content", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) throw new Error(result.error || "Save failed");
+
+    document.getElementById(titleId).value = "";
+    document.getElementById(bodyId).value = "";
+
+    await render(type);
+    alert("Successfully saved!");
+
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
 }
-function render(type){
-let list=document.getElementById(type==='articles'?'articleList':'productList');
-let data=JSON.parse(localStorage.getItem(type)||'[]');
-list.innerHTML='';
-data.forEach((item,index)=>{
-let div=document.createElement('div');
-div.className='item';
-let heading=document.createElement('strong');
-heading.textContent=item.title;
-let description=document.createElement('p');
-description.textContent=item.body;
-let del=document.createElement('button');
-del.textContent='Delete';
-del.onclick=()=>{
-data.splice(index,1);
-localStorage.setItem(type,JSON.stringify(data));
-render(type);
-};
-div.append(heading,description,del);
-list.appendChild(div);
-});
+
+async function render(type) {
+  const list = document.getElementById(
+    type === "articles" ? "articleList" : "productList"
+  );
+
+  try {
+    const response = await fetch("/api/content?type=" + type);
+    if (!response.ok) throw new Error("Unable to load content");
+
+    const data = await response.json();
+    list.innerHTML = "";
+
+    data.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "item";
+
+      const heading = document.createElement("strong");
+      heading.textContent = item.title || item.name;
+
+      const description = document.createElement("p");
+      description.textContent = item.content || item.description;
+
+      div.append(heading, description);
+      list.appendChild(div);
+    });
+
+  } catch (error) {
+    list.textContent = error.message;
+  }
 }
 function saveHeading(){
 let value=document.getElementById('siteHeading').value.trim();
