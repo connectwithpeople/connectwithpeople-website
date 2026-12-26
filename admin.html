@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect With People - Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#202b3c}
+header{background:#172b4d;color:white;padding:20px}
+header h2{margin:0}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+nav{width:220px;background:#fff;padding:20px}
+nav button{display:block;width:100%;padding:14px;margin-bottom:8px;border:0;background:#eef2f8;text-align:left;cursor:pointer;border-radius:7px}
+main{padding:25px;flex:1}
+.card{background:white;padding:20px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #0000000c}
+input,textarea{width:100%;padding:12px;margin:10px 0;border:1px solid #ccd3df;border-radius:6px}
+textarea{min-height:100px}
+.action{background:#1769e0;color:white;border:0;padding:12px 18px;border-radius:6px;cursor:pointer}
+.item{padding:12px;border-bottom:1px solid #ddd}
+@media(max-width:600px){.layout{display:block}nav{width:100%;display:flex;overflow:auto}nav button{min-width:110px}main{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<h2>Connect With People</h2>
+<p>Website Administration Dashboard</p>
+</header>
+
+<div class="layout">
+<nav>
+<button onclick="show('home')">Dashboard</button>
+<button onclick="show('articles')">Articles</button>
+<button onclick="show('products')">Digital Products</button>
+<button onclick="show('settings')">Website Settings</button>
+</nav>
+
+<main>
+<section id="home">
+<h2>Welcome, Admin!</h2>
+<div class="card">
+<h3>Website Management</h3>
+<p>Manage your Connect With People website content here.</p>
+<p>Use the menu to create articles and digital product listings.</p>
+</div>
+</section>
+
+<section id="articles" hidden>
+<h2>Manage Articles</h2>
+<div class="card">
+<h3>Add New Article</h3>
+<input id="articleTitle" placeholder="Article title">
+<textarea id="articleBody" placeholder="Write your article here"></textarea>
+<button class="action" onclick="add('articles','articleTitle','articleBody')">Save Article</button>
+</div>
+<div class="card">
+<h3>Saved Articles</h3>
+<div id="articleList"></div>
+</div>
+</section>
+
+<section id="products" hidden>
+<h2>Digital Products</h2>
+<div class="card">
+<h3>Add Product</h3>
+<input id="productTitle" placeholder="Product name">
+<textarea id="productBody" placeholder="Product description or file details"></textarea>
+<button class="action" onclick="add('products','productTitle','productBody')">Save Product</button>
+</div>
+<div class="card">
+<h3>Saved Products</h3>
+<div id="productList"></div>
+</div>
+</section>
+
+<section id="settings" hidden>
+<h2>Website Settings</h2>
+<div class="card">
+<h3>Homepage heading</h3>
+<input id="siteHeading" placeholder="Enter website heading">
+<button class="action" onclick="saveHeading()">Save Heading</button>
+<p id="savedHeading"></p>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.hidden=true);
+document.getElementById(id).hidden=false;
+}
+function add(type,titleId,bodyId){
+let title=document.getElementById(titleId).value.trim();
+let body=document.getElementById(bodyId).value.trim();
+if(!title||!body){alert('Enter title and description');return;}
+let data=JSON.parse(localStorage.getItem(type)||'[]');
+data.push({title,body});
+localStorage.setItem(type,JSON.stringify(data));
+document.getElementById(titleId).value='';
+document.getElementById(bodyId).value='';
+render(type);
+alert('Saved in this browser');
+}
+function render(type){
+let list=document.getElementById(type==='articles'?'articleList':'productList');
+let data=JSON.parse(localStorage.getItem(type)||'[]');
+list.innerHTML='';
+data.forEach((item,index)=>{
+let div=document.createElement('div');
+div.className='item';
+let heading=document.createElement('strong');
+heading.textContent=item.title;
+let description=document.createElement('p');
+description.textContent=item.body;
+let del=document.createElement('button');
+del.textContent='Delete';
+del.onclick=()=>{
+data.splice(index,1);
+localStorage.setItem(type,JSON.stringify(data));
+render(type);
+};
+div.append(heading,description,del);
+list.appendChild(div);
+});
+}
+function saveHeading(){
+let value=document.getElementById('siteHeading').value.trim();
+if(!value)return;
+localStorage.setItem('siteHeading',value);
+document.getElementById('savedHeading').textContent='Saved: '+value;
+}
+render('articles');
+render('products');
+</script>
+</body>
+</html>
